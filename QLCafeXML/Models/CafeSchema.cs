@@ -163,10 +163,10 @@ public record InvoiceDetail(DataRow Header, DataTable Lines, DataTable Menu, Dat
 public record OpenInvoiceChoice(string Id, string Table);
 public record DrinkDetail(DataRow Drink, DataRow? Category, List<DataRow> Related, string Source, string Engine, List<OpenInvoiceChoice> OpenInvoices);
 public record XmlReportRow(string MaHD, DateTime NgayLap, string TenBan, string NhanVien, string TenMon, int SoLuong, decimal DonGia, decimal ThanhTien, string TrangThai);
-public record BestSeller(string MaMon, string TenMon, int SoLuong, decimal DoanhThu);
+public record BestSeller(string MaMon, string TenMon, long SoLuong, decimal DoanhThu);
 public record XmlReport(List<XmlReportRow> Rows, List<BestSeller> BestSellers, decimal Total)
 {
-    public int SoldQuantity => BestSellers.Sum(item => item.SoLuong);
+    public long SoldQuantity => BestSellers.Sum(item => item.SoLuong);
 }
 public record XmlCategoryCount(string MaLoai, string TenLoai, int Count);
 public class XmlWorkspaceViewModel
@@ -182,4 +182,5 @@ public class XmlWorkspaceViewModel
         get; set;
     }
     public List<XmlCategoryCount> CategoryCounts { get; set; } = [];
+    public List<XmlBackup> Backups { get; set; } = [];
 }

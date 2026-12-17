@@ -122,7 +122,23 @@ try
     Check("HTTP lập hóa đơn / thêm / sửa / bỏ món",()=>{var form=Get("/Invoices");using var r=Post("/Invoices/Create",new(){{"maBan","B010"},{"maNV","NV001"}},form);Assert(r.IsSuccessStatusCode);httpId=r.RequestMessage!.RequestUri!.Segments.Last();var detail=Get("/Invoices/Detail/"+httpId);using var add=Post("/Invoices/Line",new(){{"id",httpId},{"maMon","M002"},{"soLuong","2"},{"add","true"}},detail);Assert(add.IsSuccessStatusCode&&bills.Detail(httpId).Header.Field<decimal>("TongTien")==50000m);detail=Get("/Invoices/Detail/"+httpId);using var update=Post("/Invoices/Line",new(){{"id",httpId},{"maMon","M002"},{"soLuong","3"}},detail);Assert(update.IsSuccessStatusCode&&bills.Detail(httpId).Header.Field<decimal>("TongTien")==75000m);detail=Get("/Invoices/Detail/"+httpId);using var remove=Post("/Invoices/RemoveLine",new(){{"id",httpId},{"maMon","M002"}},detail);Assert(remove.IsSuccessStatusCode&&bills.Detail(httpId).Header.Field<decimal>("TongTien")==0m);});
     Check("HTTP chi tiết đồ uống gọi món vào hóa đơn",()=>{var form=Get("/Catalog/Detail/M001");Assert(form.Contains("name=\"soLuong\"")&&form.Contains(httpId),"Trang chi tiết thiếu form gọi món");using var add=Post("/Invoices/Line",new(){{"id",httpId},{"maMon","M001"},{"soLuong","2"},{"add","true"}},form);Assert(add.IsSuccessStatusCode&&bills.Detail(httpId).Header.Field<decimal>("TongTien")==40000m);form=Get("/Invoices/Detail/"+httpId);using var remove=Post("/Invoices/RemoveLine",new(){{"id",httpId},{"maMon","M001"}},form);Assert(remove.IsSuccessStatusCode&&bills.Detail(httpId).Header.Field<decimal>("TongTien")==0m);});
     Check("HTTP hủy / xóa hóa đơn",()=>{var form=Get("/Invoices/Detail/"+httpId);using var cancel=Post("/Invoices/Finish",new(){{"id",httpId},{"cancel","true"}},form);Assert(cancel.IsSuccessStatusCode&&bills.Detail(httpId).Header["TrangThai"].ToString()=="Đã hủy");form=Get("/Invoices/Detail/"+httpId);using var delete=Post("/Invoices/Delete",new(){{"id",httpId}},form);Assert(delete.IsSuccessStatusCode&&sql.List("HoaDon",httpId).Rows.Count==0);});
-    Check("HTTP SQL → XML → SQL + XSD + HTML",()=>{var form=Get("/Xml");using var e=Post("/Xml/Export",new(){{"version",Hidden(form,"version")}},form);Assert(e.IsSuccessStatusCode&&xml.Validate(xml.Read().Content).Count==0,"Xuất SQL → XML qua HTTP thất bại");form=Get("/Xml");using var i=Post("/Xml/Import",new(){{"version",Hidden(form,"version")},{"replace","false"},{"confirmed","true"}},form);Assert(i.IsSuccessStatusCode&&WebUtility.HtmlDecode(i.Content.ReadAsStringAsync().GetAwaiter().GetResult()).Contains("Đã gộp XML"),"Nhập XML → SQL qua HTTP thất bại");Assert(Get("/Xml/Html?type=invoices&data=HD001").Contains("HD001"),"HTML XSLT thiếu hóa đơn");});
+    Check("HTTP SQL → XML → xem trước → SQL + XSD + HTML", () =>
+    {
+        var form = Get("/Xml");
+        using var exported = Post("/Xml/Export", new() { ["version"] = Hidden(form, "version") }, form);
+        Assert(exported.IsSuccessStatusCode && xml.Validate(xml.Read().Content).Count == 0, "Xuất SQL → XML qua HTTP thất bại");
+        var edited = RowValues(xml.List("Mon", "M015").Rows[0], "Mon");
+        edited["DonGia"] = 24000m;
+        xml.Save("Mon", edited, "M015", "linq", xml.Version);
+        form = Get("/Xml");
+        using var preview = Post("/Xml/PreviewImport", new() { ["version"] = Hidden(form, "version"), ["replace"] = "false" }, form);
+        var previewPage = preview.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+        var confirmation = Hidden(previewPage, "confirmation");
+        Assert(preview.IsSuccessStatusCode && previewPage.Contains("M015") && confirmation.Length > 0);
+        using var imported = Post("/Xml/Import", new() { ["confirmation"] = confirmation, ["confirmed"] = "true" }, previewPage);
+        Assert(imported.IsSuccessStatusCode && sql.List("Mon", "M015").Rows[0].Field<decimal>("DonGia") == 24000m, "Nhập XML → SQL qua HTTP thất bại");
+        Assert(Get("/Xml/Html?type=invoices&data=HD001").Contains("HD001"), "HTML XSLT thiếu hóa đơn");
+    });
     Check("HTTP đăng xuất chặn dashboard",()=>{var form=Get("/");using var r=Post("/Account/Logout",new(),form);Assert(r.RequestMessage!.RequestUri!.AbsolutePath=="/Account/Login");});
     Check("Database QLCAFE gốc được giữ nguyên",()=>Assert(actual.Snapshot().GetXml()==actualBefore));
     lock(logGate)File.WriteAllLines(Path.Combine(fixture,"host.log"),hostLog);

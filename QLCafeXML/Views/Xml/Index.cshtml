@@ -1,0 +1,144 @@
+@model XmlWorkspaceViewModel
+@{
+    ViewData["Title"] = "Trung tâm XML";
+}
+<div class="page-heading">
+    <div><h1>Trung tâm XML</h1><p>Kiểm tra, truy vấn và đồng bộ dữ liệu nghiệp vụ.</p></div>
+    <a class="btn btn-outline-primary" asp-action="Report">Báo cáo LINQ</a>
+</div>
+
+<div class="row g-3">
+    <section class="col-lg-6">
+        <div class="panel h-100">
+            <h2 class="h5">Xuất và sao lưu XML</h2>
+            <div class="d-flex gap-2 flex-wrap mb-3">
+                @if (Model.Version.Length != 0)
+                {
+                    <a class="btn btn-outline-primary" asp-action="Download">Tải XML</a>
+                }
+                <a class="btn btn-outline-primary" asp-action="Schema">Tải XSD</a>
+                <form asp-action="Export" method="post">
+                    <input type="hidden" name="version" value="@Model.Version" />
+                    <button class="btn btn-primary">Xuất SQL sang XML</button>
+                </form>
+            </div>
+            <form asp-action="Upload" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="version" value="@Model.Version" />
+                <label for="xml-file" class="form-label">Tệp XML (tối đa 5 MB)</label>
+                <div class="input-group">
+                    <input id="xml-file" class="form-control" type="file" name="file" accept=".xml,application/xml,text/xml" required />
+                    <button class="btn btn-outline-primary">Tải lên</button>
+                </div>
+            </form>
+            <h3 class="h6 mt-4">Phục hồi từ bản sao XML</h3>
+            @if (Model.Backups.Count == 0)
+            {
+                <p class="text-muted">Chưa có bản sao.</p>
+            }
+            @foreach (var backup in Model.Backups)
+            {
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <a asp-action="DownloadBackup" asp-route-name="@backup.Name" title="@backup.Name">
+                        @backup.CreatedAt.ToString("dd/MM/yyyy HH:mm:ss") · @backup.Size byte
+                    </a>
+                    <form asp-action="Restore" method="post" data-confirm="Phục hồi phiên bản XML này?">
+                        <input type="hidden" name="name" value="@backup.Name" />
+                        <input type="hidden" name="version" value="@Model.Version" />
+                        <button class="btn btn-sm btn-outline-primary">Phục hồi</button>
+                    </form>
+                </div>
+            }
+        </div>
+    </section>
+    <section class="col-lg-6">
+        <div class="panel h-100">
+            <h2 class="h5">Nhập XML vào SQL Server</h2>
+            <form asp-action="PreviewImport" method="post">
+                <input type="hidden" name="version" value="@Model.Version" />
+                <label class="form-label" for="sync-mode">Chế độ nhập</label>
+                <select name="replace" id="sync-mode" class="form-select mb-2">
+                    <option value="false">Gộp · thêm và cập nhật bản ghi</option>
+                    <option value="true">Đồng bộ toàn bộ · áp dụng cả xóa</option>
+                </select>
+                <button class="btn btn-primary" disabled="@(!Model.Valid)">Xem trước thay đổi</button>
+            </form>
+
+            <h3 class="h6 mt-4">Báo cáo HTML từ XML</h3>
+            <form asp-action="Html" method="get" class="d-flex flex-column gap-2">
+                <label class="form-label" for="xslt-type">Mẫu XSLT</label>
+                <select class="form-select" id="xslt-type" name="type">
+                    <option value="menu">Thực đơn</option><option value="employees">Nhân viên</option><option value="invoices">Hóa đơn</option>
+                </select>
+                <label class="form-label" for="xslt-data">Mã lọc (món, loại, nhân viên hoặc hóa đơn)</label>
+                <input class="form-control" id="xslt-data" name="data" maxlength="10" />
+                <button class="btn btn-outline-primary align-self-start" disabled="@(!Model.Valid)">Mở HTML</button>
+            </form>
+        </div>
+    </section>
+</div>
+
+<section class="panel mt-3">
+    <h2 class="h5">Nội dung XML</h2>
+    @if (Model.Messages.Count > 0)
+    {
+        <ul class="alert alert-warning ps-4" role="status">
+            @foreach (var message in Model.Messages)
+            {
+                <li>@message</li>
+            }
+        </ul>
+    }
+    @if (Model.Valid)
+    {
+        <p class="text-success">XML hợp lệ theo XSD và quy tắc nghiệp vụ.</p>
+        <ul class="list-inline">
+            @foreach (var count in Model.Counts)
+            {
+                <li class="list-inline-item">@CafeSchema.Get(count.Key).Title <strong>@count.Value</strong></li>
+            }
+        </ul>
+    }
+    <form asp-action="Validate" method="post">
+        <input type="hidden" name="version" value="@Model.Version" />
+        <label class="form-label" for="xml-content">Nội dung tệp QLCAFE.xml</label>
+        <textarea class="form-control xml-editor" name="content" id="xml-content" rows="15" spellcheck="false">@Model.Content</textarea>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            <button class="btn btn-outline-primary">Kiểm tra XSD</button>
+            <button class="btn btn-primary" formaction="@Url.Action("Save")">Lưu XML</button>
+        </div>
+    </form>
+</section>
+
+<div class="row g-3 mt-1">
+    <section class="col-lg-6">
+        <div class="panel h-100">
+            <h2 class="h5">Cây DOM</h2>
+            <button type="button" class="btn btn-outline-primary btn-sm mb-2" id="refresh-xml-tree">Cập nhật cây</button>
+            <div id="xml-tree" class="xml-tree"></div>
+        </div>
+    </section>
+    <section class="col-lg-6">
+        <div class="panel h-100">
+            <h2 class="h5">Truy vấn XPath trên tệp đã lưu</h2>
+            <form asp-action="XPath" method="post">
+                <label for="xpath-expression" class="form-label">Biểu thức XPath</label>
+                <input class="form-control mb-2" id="xpath-expression" name="expression" value="@Model.XPath" maxlength="1000" required />
+                <button class="btn btn-outline-primary">Chạy XPath</button>
+            </form>
+            @foreach (var result in Model.Results)
+            {
+                <pre class="xpath-result">@result</pre>
+            }
+            @if (Model.CategoryCounts.Count > 0)
+            {
+                <h3 class="h6 mt-4">Số món theo loại (LINQ)</h3>
+                <ul class="list-inline">
+                    @foreach (var item in Model.CategoryCounts)
+                    {
+                        <li class="list-inline-item">@item.TenLoai <strong>@item.Count</strong></li>
+                    }
+                </ul>
+            }
+        </div>
+    </section>
+</div>
