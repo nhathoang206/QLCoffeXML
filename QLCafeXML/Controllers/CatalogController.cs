@@ -10,8 +10,21 @@ public class CatalogController(SqlCafeService sql, XmlCafeService xml, ILogger<C
 {
     static string Source(string source) => source == "xml" ? "xml" : "sql";
     static string Engine(string engine) => engine == "linq" ? "linq" : "dom";
-    DataTable List(string name, string source, string? q = null, string? status = null, string? category = null, string engine = "dom", decimal? minPrice = null, decimal? maxPrice = null, string sort = "code") => source == "xml" ? xml.List(name, q, status, category, engine, minPrice, maxPrice, sort) : sql.List(name, q, status, category, minPrice, maxPrice);
-    Dictionary<string, DataTable> Lookups(Entity e, string source) => e.Fields.Where(f => f.Lookup != null).Select(f => f.Lookup!).Distinct().ToDictionary(n => n, n => List(n, source));
+    DataTable List(string name, DataSet? xmlData, string? status = null) =>
+        xmlData == null ? sql.List(name, status: status) : XmlCafeService.Filter(xmlData, name, status: status);
+
+    Dictionary<string, DataTable> Lookups(Entity entity, DataSet? xmlData) =>
+        entity.Fields.Where(field => field.Lookup != null).Select(field => field.Lookup!).Distinct()
+            .ToDictionary(name => name, name => List(name, xmlData));
+
+    DataSet? ReadXmlCatalog(string source, string engine)
+    {
+        if (source != "xml")
+            return null;
+        var (content, version) = xml.Read();
+        ViewBag.Version = version;
+        return xml.ReadCatalog(content, engine);
+    }
     public IActionResult Index(string entity = "Mon", string source = "sql", string q = "", string status = "", string category = "", string engine = "dom", string sort = "name", decimal? minPrice = null, decimal? maxPrice = null, int page = 1)
     {
         var e = CafeSchema.Get(entity);
@@ -21,16 +34,16 @@ public class CatalogController(SqlCafeService sql, XmlCafeService xml, ILogger<C
         engine = Engine(engine);
         if (!User.IsInRole("Admin") && (entity != "Mon" || source != "sql"))
             return Forbid();
-        ViewBag.Version = source == "xml" ? xml.Version : "";
         if (!ModelState.IsValid)
             throw new CafeException("Giá lọc không hợp lệ. Vui lòng nhập số nguyên không âm.");
         CafeSchema.ValidatePriceRange(minPrice, maxPrice);
         sort = sort is "price-up" or "price-down" or "code" ? sort : "name";
         page = Math.Clamp(page, 1, 100000);
         const int pageSize = 12;
-        System.Data.DataTable table;
+        var xmlData = ReadXmlCatalog(source, engine);
+        DataTable table;
         int totalCount;
-        if (source == "sql")
+        if (xmlData == null)
         {
             var result = sql.ListPage(entity, q, status, category, minPrice, maxPrice, sort, page, pageSize);
             table = result.Table;
@@ -38,20 +51,18 @@ public class CatalogController(SqlCafeService sql, XmlCafeService xml, ILogger<C
         }
         else
         {
-            var all = List(entity, source, q, status, category, engine, minPrice, maxPrice, sort);
-            if (entity == "Mon" && engine != "linq")
-                all = new DataView(all) { Sort = sort switch { "price-up" => "DonGia ASC,TenMon ASC,MaMon ASC", "price-down" => "DonGia DESC,TenMon ASC,MaMon ASC", "code" => "MaMon ASC", _ => "TenMon ASC,MaMon ASC" } }.ToTable();
+            var all = XmlCafeService.Filter(xmlData, entity, q, status, category, minPrice, maxPrice, sort);
             totalCount = all.Rows.Count;
             table = all.Clone();
             foreach (var row in all.AsEnumerable().Skip((page - 1) * pageSize).Take(pageSize))
                 table.ImportRow(row);
         }
-        if (entity == "Mon" && !(source == "xml" && engine == "linq"))
+        if (entity == "Mon" && xmlData == null)
         {
             var view = new DataView(table) { Sort = sort switch { "price-up" => "DonGia ASC, TenMon ASC", "price-down" => "DonGia DESC, TenMon ASC", "code" => "MaMon ASC", _ => "TenMon ASC" } };
             table = view.ToTable();
         }
-        return View(new CatalogViewModel { Entity = e, Table = table, Source = source, Search = q, Filter = status, Category = category, Engine = engine, Sort = sort, MinPrice = minPrice, MaxPrice = maxPrice, Lookups = Lookups(e, source), Page = page, PageSize = pageSize, TotalCount = totalCount });
+        return View(new CatalogViewModel { Entity = e, Table = table, Source = source, Search = q, Filter = status, Category = category, Engine = engine, Sort = sort, MinPrice = minPrice, MaxPrice = maxPrice, Lookups = Lookups(e, xmlData), Page = page, PageSize = pageSize, TotalCount = totalCount });
     }
     public IActionResult Detail(string id, string source = "sql", string engine = "dom")
     {
@@ -59,7 +70,8 @@ public class CatalogController(SqlCafeService sql, XmlCafeService xml, ILogger<C
         engine = Engine(engine);
         if (!User.IsInRole("Admin") && source != "sql")
             return Forbid();
-        var menu = List("Mon", source, engine: engine);
+        var xmlData = ReadXmlCatalog(source, engine);
+        var menu = List("Mon", xmlData);
         var drink = menu.AsEnumerable().FirstOrDefault(r => r.Field<string>("MaMon") == id);
         if (drink == null)
         {
@@ -68,13 +80,13 @@ public class CatalogController(SqlCafeService sql, XmlCafeService xml, ILogger<C
             ViewBag.Engine = engine;
             return View("DrinkNotFound");
         }
-        var category = List("LoaiMon", source, engine: engine).AsEnumerable().FirstOrDefault(r => r["MaLoai"].Equals(drink["MaLoai"]));
+        var category = List("LoaiMon", xmlData).AsEnumerable().FirstOrDefault(r => r["MaLoai"].Equals(drink["MaLoai"]));
         var related = menu.AsEnumerable().Where(r => r["MaLoai"].Equals(drink["MaLoai"]) && !r["MaMon"].Equals(drink["MaMon"])).Take(4).ToList();
         var choices = new List<OpenInvoiceChoice>();
         if (source == "sql")
         {
-            var tables = List("Ban", "sql").AsEnumerable().ToDictionary(r => r.Field<string>("MaBan")!, r => r.Field<string>("TenBan")!);
-            choices = List("HoaDon", "sql", status: "Chưa thanh toán").AsEnumerable().Select(r => new OpenInvoiceChoice(r.Field<string>("MaHD")!, tables.GetValueOrDefault(r.Field<string>("MaBan")!, r.Field<string>("MaBan")!))).ToList();
+            var tables = List("Ban", null).AsEnumerable().ToDictionary(r => r.Field<string>("MaBan")!, r => r.Field<string>("TenBan")!);
+            choices = List("HoaDon", null, status: "Chưa thanh toán").AsEnumerable().Select(r => new OpenInvoiceChoice(r.Field<string>("MaHD")!, tables.GetValueOrDefault(r.Field<string>("MaBan")!, r.Field<string>("MaBan")!))).ToList();
         }
         return View(new DrinkDetail(drink, category, related, source, engine, choices));
     }
@@ -86,11 +98,11 @@ public class CatalogController(SqlCafeService sql, XmlCafeService xml, ILogger<C
             return BadRequest();
         source = Source(source);
         engine = Engine(engine);
-        ViewBag.Version = source == "xml" ? xml.Version : "";
+        var xmlData = ReadXmlCatalog(source, engine);
         var values = e.Fields.ToDictionary(f => f.Name, f => (string?)"");
         if (id != null)
         {
-            var row = List(entity, source).AsEnumerable().FirstOrDefault(r => r.Field<string>(e.Key) == id);
+            var row = List(entity, xmlData).AsEnumerable().FirstOrDefault(r => r.Field<string>(e.Key) == id);
             if (row == null)
                 return NotFound();
             values = e.Fields.ToDictionary(f => f.Name, f => (string?)CafeSchema.Text(row[f.Name]));
@@ -98,7 +110,7 @@ public class CatalogController(SqlCafeService sql, XmlCafeService xml, ILogger<C
         else
         foreach (var f in e.Fields.Where(f => f.Options != null))
             values[f.Name] = f.Options![0];
-        return View(new EditViewModel { Entity = e, Values = values, Source = source, Engine = engine, OriginalId = id, Lookups = Lookups(e, source) });
+        return View(new EditViewModel { Entity = e, Values = values, Source = source, Engine = engine, OriginalId = id, Lookups = Lookups(e, xmlData) });
     }
     [Authorize(Roles = "Admin"), HttpPost, ValidateAntiForgeryToken]
     public IActionResult Save(string entity, string source, string engine, string? originalId, string? version)
@@ -128,8 +140,9 @@ public class CatalogController(SqlCafeService sql, XmlCafeService xml, ILogger<C
         {
             logger.LogWarning(ex, "Lưu {Entity}", entity);
             ModelState.AddModelError("", UiErrors.Message(ex));
+            var xmlData = ReadXmlCatalog(source, engine);
             ViewBag.Version = version ?? "";
-            return View("Edit", new EditViewModel { Entity = e, Source = source, Engine = engine, OriginalId = originalId, Values = raw, Lookups = Lookups(e, source) });
+            return View("Edit", new EditViewModel { Entity = e, Source = source, Engine = engine, OriginalId = originalId, Values = raw, Lookups = Lookups(e, xmlData) });
         }
     }
     [Authorize(Roles = "Admin"), HttpPost, ValidateAntiForgeryToken]

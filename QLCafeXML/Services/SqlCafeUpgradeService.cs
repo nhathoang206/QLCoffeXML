@@ -90,6 +90,12 @@ public partial class SqlCafeService
         NormalizeLegacyPayments(incoming);
         CafeIntegrity.Ensure(incoming);
         var current = Snapshot();
+        if (!replace)
+        {
+            var merged = current.Copy();
+            merged.Merge(incoming, preserveChanges: false, MissingSchemaAction.Error);
+            CafeIntegrity.Ensure(merged);
+        }
         var changes = new List<SyncChange>();
         foreach (var entity in CafeSchema.Entities)
         {

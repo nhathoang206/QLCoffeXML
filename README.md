@@ -23,6 +23,9 @@ dotnet run --project tools/Verification
 dotnet run --project tools/HttpVerification
 ```
 
+Phần XML của Nguyễn Hữu Tài gồm [cài đặt và kịch bản demo](docs/HoanThienDoAnXML.md),
+[đối chiếu nội dung môn học](docs/DoiChieuTaiLieu.md) và [kết quả kiểm tra](docs/KetQuaKiemTra.md).
+
 Kiểm tra SQL trên database tạm khi SQL Server sẵn sàng:
 
 ```powershell

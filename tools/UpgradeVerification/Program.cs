@@ -85,6 +85,8 @@ try
     var accounts = new AccountSecurityService(sql);
     Check("Đăng nhập admin giữ mật khẩu cũ", () => Assert(accounts.Authenticate("admin", "12345")?.Role == "Admin"));
     Check("Mật khẩu sai và SQL injection bị từ chối", () => Assert(accounts.Authenticate("admin", "sai") == null && accounts.Authenticate("admin' OR 1=1--", "12345") == null));
+    // SQL mẫu có thể có nhiều Admin. Cô lập tình huống còn đúng một quản trị viên hoạt động.
+    Execute("UPDATE TaiKhoan SET Khoa = 1 WHERE Quyen = N'Admin' AND TenDangNhap <> N'admin'");
     Check("Không được khóa quản trị viên cuối", () => Reject(() => accounts.Save("admin", "admin", "Admin", true, null, null, false)));
     Check("Không được hạ quyền quản trị viên cuối", () => Reject(() => accounts.Save("admin", "admin", "NhanVien", false, null, null, false)));
     Check("Mật khẩu mới phải đủ mạnh", () => Reject(() => accounts.Save("admin", "stafftest", "NhanVien", false, "NV001", "12345", true)));
