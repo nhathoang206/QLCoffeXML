@@ -4,6 +4,8 @@
 
 Bản bàn giao này tuân theo tệp `PHAN_CONG_NHIEM_VU_3_NGUOI_QLCAFEXML (1).md` do người dùng cung cấp. Chỉ tạo và đẩy nhánh cá nhân `Nhat-Hoang`; không đưa lịch sử toàn bộ kho cũ hoặc phần mã của Thắng/Tài vào commit này.
 
+**Phạm vi cập nhật:** Người dùng không yêu cầu ảnh minh chứng hoặc video. Phần kiểm tra JavaScript/responsive đã được bổ sung bằng Chrome và Edge headless. [Kết quả hoàn thiện](HoanThanhNhiemVu_20261217.md).
+
 ## Đối chiếu công việc
 
 | Giai đoạn | Phần bàn giao |
@@ -11,7 +13,7 @@ Bản bàn giao này tuân theo tệp `PHAN_CONG_NHIEM_VU_3_NGUOI_QLCAFEXML (1).
 | 1 | Razor dùng chung, layout, HomeController, CafeImages, tổng quan/hướng dẫn, CSS/JS, ảnh và thư viện giao diện; tài liệu bộ ảnh và cập nhật giao diện |
 | 2 | InvoicesController, InvoiceService, ba view hóa đơn, bốn view danh mục, HoaDon.xslt và tài liệu V3/menu |
 | 3 | Hai script điều hướng/smoke, công cụ ServingFlowVerification, README, hướng dẫn chạy và tài liệu kiểm thử |
-| 4 | Kịch bản demo, báo cáo hướng dẫn thuyết trình, danh sách ảnh minh chứng cần chụp |
+| 4 | Kịch bản demo, báo cáo hướng dẫn thuyết trình, kiểm tra UI/responsive; ảnh minh chứng và video được loại khỏi phạm vi |
 
 Các tệp dùng chung thuộc phần Hoàng như `_Layout.cshtml` và `cafe-theme.css` được giữ nội dung tích hợp hiện có. Mẫu hóa đơn dùng `XmlXsltService.Transform` và dữ liệu SQL qua giao diện của nhóm.
 
@@ -35,7 +37,7 @@ Database thử được dọn, dữ liệu nghiệp vụ gốc và XML chính gi
 - [Đối chiếu tệp bàn giao](RaSoatGit_20261217.md).
 - [Danh sách ảnh cần chụp](AnhGiaoDien/README.md).
 
-Chưa có ảnh giao diện mới hoặc video minh chứng trong nhánh. Chưa kiểm chứng máy in vật lý và chưa tích hợp đối soát ngân hàng. Các tài liệu giao diện cũ giữ ngày và kết quả lịch sử của dự án nguồn để đối chiếu.
+Đã chạy lại 66 ca UI trên Chrome và 66 trên Edge, kèm 40 luồng, 94 điều hướng, 35 smoke và 44 MVC đều đạt trên bản tích hợp dùng để xác minh. Ảnh/video nằm ngoài phạm vi theo yêu cầu; chưa kiểm chứng máy in vật lý và chưa tích hợp đối soát ngân hàng. Các tài liệu giao diện cũ giữ ngày và kết quả lịch sử để đối chiếu.
 
 ## Commit và push tiếp theo
 

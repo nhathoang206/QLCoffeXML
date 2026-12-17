@@ -20,7 +20,7 @@ Thao tác trên database demo riêng. Có thể chuẩn bị ứng dụng và d�
 | 10 | Lập hóa đơn thử khác, thanh toán Chuyển khoản. | Ghi phương thức Chuyển khoản, không ghi tiền mặt nhận. Nhân viên tự xác nhận đã nhận tiền; ứng dụng chưa tích hợp ngân hàng. |
 | 11 | Lập hóa đơn thử khác rồi hủy; Admin xóa hóa đơn đã hủy. | Bàn được giải phóng; chỉ hóa đơn đã hủy mới được xóa. |
 
-Luồng ở bước 2–11 đã được công cụ kiểm chứng qua HTTP và SQL thật trên database tạm. Bộ lọc JS, bố cục, hộp thoại xác nhận và in giấy cần người thực hiện quan sát riêng.
+Luồng ở bước 2–11 đã được công cụ kiểm chứng qua HTTP và SQL thật trên database tạm. Bộ lọc JS, tiền thừa, hủy hộp thoại xác nhận và responsive đã được kiểm tra bằng Chrome/Edge headless. CSS in được đo chiều rộng 74 mm; chưa kiểm chứng máy in vật lý. Ảnh minh chứng và video không thuộc phạm vi bàn giao theo yêu cầu cập nhật.
 
 ## 2. Lời thuyết trình khoảng 40 giây
 

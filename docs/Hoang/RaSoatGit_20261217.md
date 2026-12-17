@@ -13,7 +13,7 @@ Nguồn đối chiếu là tệp `PHAN_CONG_NHIEM_VU_3_NGUOI_QLCAFEXML (1).md`. 
 | Thư viện giao diện và giấy phép dưới wwwroot/lib | 60 |
 | Công cụ ServingFlowVerification gồm Program.cs và csproj | 2 |
 | Tài liệu bổ sung dưới docs/Hoang | 6 |
-| Tổng | 134 |
+| Tổng lần bàn giao ban đầu | 134 |
 
 Các thư viện được giữ giấy phép đi kèm. Ảnh lớn nhất khoảng 2,4 MB; không có tệp vượt giới hạn 100 MB của GitHub. Các tệp mã, ảnh và thư viện được sao chép theo danh sách cho phép và đối chiếu SHA-256 với bản nguồn; README và tài liệu bàn giao được điều chỉnh cho kho đích.
 
@@ -29,4 +29,10 @@ Mã hóa đơn lấy từ trạng thái nguồn `7124113`: đã sửa lỗi lọ
 
 Trên dự án đầy đủ ngày 17/12/2026: build Debug/Release đạt; 40 luồng phục vụ, 94 điều hướng, 35 smoke và 44 MVC đạt. Đây là kết quả trước khi tách phần Hoàng, có phạm vi giao nhau, không phải một lần build mới của kho đích.
 
-Tài liệu thuyết trình được bổ sung trong `docs/Hoang/BaoCaoHuongDanThuyetTrinh_NhatHoang.md`. Ảnh giao diện mới, video và máy in vật lý chưa có minh chứng hoàn thành.
+Tài liệu thuyết trình được bổ sung trong `docs/Hoang/BaoCaoHuongDanThuyetTrinh_NhatHoang.md`.
+
+## Lượt hoàn thiện theo yêu cầu mới
+
+Ảnh minh chứng và video được loại khỏi phạm vi. Bổ sung 5 tệp công cụ `tools/UiVerification` và 1 báo cáo hoàn thiện, nâng tổng số tệp bàn giao lên 140. `node_modules` và kết quả runtime được Git bỏ qua.
+
+Đã sửa mất chính xác tiền thừa số lớn và chặn tiền sai định dạng/quá giới hạn tại giao diện. Chạy 66 ca trên mỗi Chrome/Edge ở 5 kích thước màn hình; chạy lại 40 luồng, 94 điều hướng, 35 smoke, 44 MVC và build Release đều đạt trên bản tích hợp thử. Nền tảng của nhóm vẫn nằm ngoài commit của Hoàng. Xem [báo cáo hoàn thiện](HoanThanhNhiemVu_20261217.md).

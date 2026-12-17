@@ -14,6 +14,8 @@ Tài liệu giúp Hoàng trình bày phần được phân công, thao tác demo
 
 **Áp dụng cho bản đã tích hợp:** Nhánh `Nhat-Hoang` tại `QLCoffeXML` chỉ bàn giao phần Hoàng; cần nền tảng của nhóm để chạy demo. Các kết quả kiểm thử và commit lịch sử trong tài liệu được ghi nhận trên dự án nguồn trước khi tách, không phải các kết quả chạy mới của kho đích.
 
+**Cập nhật hoàn thiện:** Đã chạy lại bản tích hợp thử với mã hiện tại: 66 ca UI đạt trên Chrome và 66 trên Edge, kèm 40 luồng, 94 điều hướng, 35 smoke và 44 MVC đều đạt. Ảnh minh chứng và video được loại khỏi phạm vi theo yêu cầu của người dùng. Chi tiết tại [báo cáo hoàn thiện](HoanThanhNhiemVu_20261217.md).
+
 **Cách sử dụng:** Đọc mục 1 để nắm phạm vi, tập lời nói ở mục 2 cùng thao tác ở mục 3, sau đó ôn mã nguồn và câu hỏi ở mục 4–6. Thời lượng gợi ý cho phần đầy đủ là khoảng 7 phút, cần bấm giờ khi tập. Nếu chỉ có khoảng 40 giây, dùng mục 7.
 
 ## 1 Phạm vi nhiệm vụ của Hoàng
@@ -185,7 +187,7 @@ Hai ví dụ sửa lỗi có thể trình bày khi được hỏi về đóng g�
 1. **Tiền mặt bỏ trống:** bổ sung kiểm tra tại controller để không tự hoàn tất thanh toán khi người dùng chưa nhập tiền khách; cập nhật yêu cầu nhập trên giao diện và kiểm thử HTTP.
 2. **Ngày lọc cuối giới hạn:** tái hiện HTTP 500 ở `/Invoices?to=9999-12-31`; thay phép cộng một ngày bằng so sánh phần ngày trực tiếp; bổ sung kiểm thử hồi quy cùng các ca đầu vào sai và rollback.
 
-**Phân biệt kết quả đã kiểm tra:** bản in HTML/XSLT và số tiền đã được kiểm tra; máy in vật lý chưa được kiểm chứng. Chuyển khoản là ghi nhận của nhân viên, chưa tích hợp ngân hàng. Ảnh giao diện mới và video minh chứng vẫn cần bổ sung; không dùng kết quả HTTP để khẳng định đã kiểm tra trực quan toàn bộ responsive hoặc JavaScript.
+**Phân biệt kết quả đã kiểm tra:** bản in HTML/XSLT và số tiền đã được kiểm tra; máy in vật lý chưa được kiểm chứng. Chuyển khoản là ghi nhận của nhân viên, chưa tích hợp ngân hàng. JavaScript và responsive đã có kiểm tra trình duyệt tự động riêng; kết quả HTTP không thay thế kiểm tra này. Ảnh minh chứng và video nằm ngoài phạm vi theo yêu cầu cập nhật.
 
 ## 6 Câu hỏi bảo vệ thường gặp và trả lời mẫu
 
@@ -260,7 +262,7 @@ Trong bản ngắn, chuẩn bị sẵn `OpenInvoice` tổng 65.000đ. Chỉ trì
 - **XML:** Snapshot SQL → XML trong bộ nhớ → `HoaDon.xslt` → HTML bản in.
 - **Tệp nhớ tên:** `InvoicesController.cs`, `InvoiceService.cs`, `Detail.cshtml`, `HoaDon.xslt`, `site.js`.
 - **Minh chứng:** 40 luồng, 94 điều hướng, 35 smoke, 44 MVC; trình bày riêng từng bộ.
-- **Giới hạn:** Chưa đối soát ngân hàng tự động; chưa kiểm chứng máy in vật lý; cần bổ sung ảnh/video thực tế.
+- **Giới hạn:** Chưa đối soát ngân hàng tự động; chưa kiểm chứng máy in vật lý. Ảnh minh chứng và video nằm ngoài phạm vi được yêu cầu.
 
 ## Tài liệu đối chiếu
 

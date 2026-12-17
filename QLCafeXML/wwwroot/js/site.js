@@ -183,14 +183,32 @@ const paymentMethod = document.getElementById('payment-method');
 function updateChange() {
     const output = document.getElementById('cash-change');
     if (!cashInput || !output) return;
-    const cash = Number(cashInput.value) || 0;
-    const total = Number(cashInput.dataset.total) || 0;
     const transfer = paymentMethod?.value === 'Chuyển khoản';
     cashInput.disabled = transfer;
     cashInput.required = !transfer;
-    output.classList.toggle('is-short', !transfer && cash < total);
-    output.textContent = transfer ? 'Xác nhận đã nhận chuyển khoản trước khi hoàn tất.'
-        : cash >= total ? 'Tiền thừa: ' + (cash - total).toLocaleString('vi-VN') + ' đ'
+    if (transfer) {
+        cashInput.setCustomValidity('');
+        cashInput.setAttribute('aria-invalid', 'false');
+        output.classList.remove('is-short');
+        output.textContent = 'Xác nhận đã nhận chuyển khoản trước khi hoàn tất.';
+        return;
+    }
+    const text = cashInput.value.trim();
+    const valid = /^\d{1,18}$/.test(text);
+    const error = text ? 'Tiền khách đưa phải là số nguyên không âm, tối đa 18 chữ số.' : 'Vui lòng nhập tiền khách đưa.';
+    cashInput.setCustomValidity(valid ? '' : error);
+    if (!valid) {
+        cashInput.setAttribute('aria-invalid', 'true');
+        output.classList.add('is-short');
+        output.textContent = error;
+        return;
+    }
+    // SQL stores VND as decimal(18,0); Number loses precision above 2^53 - 1.
+    const cash = BigInt(text);
+    const total = BigInt(cashInput.dataset.total || '0');
+    cashInput.setAttribute('aria-invalid', String(cash < total));
+    output.classList.toggle('is-short', cash < total);
+    output.textContent = cash >= total ? 'Tiền thừa: ' + (cash - total).toLocaleString('vi-VN') + ' đ'
         : 'Khách còn thiếu: ' + (total - cash).toLocaleString('vi-VN') + ' đ';
 }
 cashInput?.addEventListener('input', updateChange);

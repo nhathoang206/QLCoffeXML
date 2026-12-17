@@ -128,3 +128,9 @@ Hai lệnh riêng mặc định dùng tài khoản demo và kỳ vọng dữ li�
 | Bản in không ra giấy 80 mm | Chọn đúng máy in/khổ giấy 80 mm và tắt header/footer trong hộp thoại in; CSS dùng bề rộng nội dung 74 mm với lề 3 mm. |
 
 Kiểm tra bằng HTTP chưa thay thế việc thử JavaScript, responsive, máy in vật lý hoặc xác nhận giao dịch ngân hàng.
+
+## 7 Kiểm tra JavaScript và responsive
+
+Sau khi dựng đủ bản tích hợp và chạy ServingFlowVerification ở chế độ `--serve`, dùng [công cụ UiVerification](../../tools/UiVerification/README.md). Công cụ đã chạy 66 ca đạt trên Chrome và 66 trên Edge, ở các độ rộng 320/390/768/1024/1440 px, không lưu ảnh hoặc video. Các ca kiểm tra tương tác JS và bố cục tự động bổ sung cho HTTP; không xác nhận máy in vật lý hoặc đối soát ngân hàng.
+
+Theo yêu cầu mới, ảnh minh chứng và video không cần bàn giao. [Kết quả hoàn thiện nhiệm vụ](HoanThanhNhiemVu_20261217.md).

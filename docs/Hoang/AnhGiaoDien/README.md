@@ -1,5 +1,7 @@
 # Danh sách ảnh minh họa phần Nhật Hoàng
 
+**Trạng thái cập nhật:** Người dùng đã loại ảnh minh chứng và video khỏi phạm vi nhiệm vụ. Danh sách dưới đây chỉ giữ làm tài liệu tham khảo tùy chọn, không phải công việc còn thiếu. Xem [báo cáo hoàn thiện](../HoanThanhNhiemVu_20261217.md).
+
 Các lệnh khởi chạy bên dưới yêu cầu bản đã tích hợp nền tảng của nhóm; nhánh `Nhat-Hoang` ở kho `QLCoffeXML` chỉ bàn giao phần Hoàng.
 
 Thư mục này hiện chứa danh sách cần chụp, **chưa có ảnh minh chứng mới**. Computer Use không thể điều khiển Cốc Cốc hiện tại vì chưa hỗ trợ kiểm soát URL trên trình duyệt này. Các kiểm tra HTTP/SQL đã đạt không thay thế ảnh chụp trực quan.
