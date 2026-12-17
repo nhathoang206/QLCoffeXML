@@ -1,0 +1,68 @@
+@model XmlReport
+@{
+    ViewData["Title"] = "Báo cáo LINQ";
+    var invoice = (string?)ViewBag.Invoice;
+    var status = (string?)ViewBag.Status;
+    var fromDate = (string?)ViewBag.From;
+    var toDate = (string?)ViewBag.To;
+}
+<div class="page-heading">
+    <div><h1>Báo cáo LINQ</h1><p>Hóa đơn, món bán và doanh thu từ tệp XML đã lưu.</p></div>
+    <a class="btn btn-outline-primary" asp-action="Index">Trung tâm XML</a>
+</div>
+<section class="panel">
+    <form asp-action="Report" method="get" class="row g-2 align-items-end">
+        <div class="col-md"><label for="report-invoice" class="form-label">Mã hóa đơn</label><input class="form-control" id="report-invoice" name="invoice" value="@invoice" maxlength="10" /></div>
+        <div class="col-md">
+            <label for="report-status" class="form-label">Trạng thái</label>
+            <select class="form-select" id="report-status" name="status">
+                <option value="">Tất cả</option>
+                @foreach (var option in CafeSchema.Get("HoaDon").Fields.First(field => field.Name == "TrangThai").Options!)
+                {
+                    <option selected="@(status == option)">@option</option>
+                }
+            </select>
+        </div>
+        <div class="col-md"><label for="report-from" class="form-label">Từ ngày</label><input type="date" class="form-control" id="report-from" name="from" value="@fromDate" /></div>
+        <div class="col-md"><label for="report-to" class="form-label">Đến ngày</label><input type="date" class="form-control" id="report-to" name="to" value="@toDate" /></div>
+        <div class="col-md-auto"><button class="btn btn-primary">Lọc báo cáo</button></div>
+    </form>
+    <p class="text-muted mt-2">Hóa đơn đã thanh toán được lọc theo ngày thu tiền. Hóa đơn cũ thiếu ngày thu tiền và các trạng thái khác dùng ngày lập.</p>
+    <p>Doanh thu đã thanh toán <strong>@CafeSchema.Display(Model.Total)</strong> · <strong>@Model.SoldQuantity</strong> phần đã bán</p>
+    <h2 class="h5">Chi tiết hóa đơn</h2>
+    @if (Model.Rows.Count == 0)
+    {
+        <p>Chưa có dòng hóa đơn phù hợp.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Mã hóa đơn</th><th>Ngày lập</th><th>Bàn</th><th>Nhân viên</th><th>Món</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th><th>Trạng thái</th></tr></thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr><td>@row.MaHD</td><td>@CafeSchema.Display(row.NgayLap)</td><td>@row.TenBan</td><td>@row.NhanVien</td><td>@row.TenMon</td><td>@row.SoLuong</td><td>@CafeSchema.Display(row.DonGia)</td><td>@CafeSchema.Display(row.ThanhTien)</td><td>@row.TrangThai</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+@if (Model.BestSellers.Count > 0)
+{
+    <section class="panel mt-3">
+        <h2 class="h5">Món bán chạy</h2>
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Món</th><th>Số phần đã bán</th><th>Doanh thu</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model.BestSellers)
+                    {
+                        <tr><td>@item.TenMon</td><td>@item.SoLuong</td><td>@CafeSchema.Display(item.DoanhThu)</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}

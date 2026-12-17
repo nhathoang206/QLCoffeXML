@@ -1,0 +1,14 @@
+{
+  "name": "qlcafe-hoang-ui-verification",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node verify.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

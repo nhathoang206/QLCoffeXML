@@ -1,0 +1,39 @@
+@model SyncPreview
+@{
+    ViewData["Title"] = "Xem trước đồng bộ XML";
+}
+<div class="page-heading">
+    <div>
+        <h1>Xem trước đồng bộ XML</h1>
+        <p>@(Model.Replace ? "Đồng bộ toàn bộ dữ liệu nghiệp vụ" : "Gộp dữ liệu nghiệp vụ") · @Model.Changes.Count thay đổi</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-action="Index">Về Trung tâm XML</a>
+</div>
+<section class="panel">
+    @if (Model.Changes.Count == 0)
+    {
+        <p>Dữ liệu XML và SQL hiện tại giống nhau trong phạm vi đồng bộ đã chọn.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Bảng</th><th>Mã</th><th>Thao tác</th><th>Chi tiết</th></tr></thead>
+                <tbody>
+                    @foreach (var change in Model.Changes)
+                    {
+                        <tr><td>@change.Entity</td><td>@change.Key</td><td>@change.Operation</td><td>@change.Description</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <form asp-action="Import" method="post">
+            <input type="hidden" name="confirmation" value="@ViewBag.Confirmation" />
+            <div class="form-check mb-2">
+                <input class="form-check-input" id="confirm-import" type="checkbox" name="confirmed" value="true" required />
+                <label class="form-check-label" for="confirm-import">Tôi xác nhận áp dụng các thay đổi trên vào SQL Server.</label>
+            </div>
+            <button class="btn btn-primary">Áp dụng thay đổi</button>
+        </form>
+    }
+</section>

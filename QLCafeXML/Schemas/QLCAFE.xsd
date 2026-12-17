@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="Code">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="10"/>
+      <xs:pattern value="[A-Za-z0-9_\-]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Name100">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="100"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Name50">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="50"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Text50">
+    <xs:restriction base="xs:string">
+      <xs:maxLength value="50"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Text200">
+    <xs:restriction base="xs:string">
+      <xs:maxLength value="200"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Text250">
+    <xs:restriction base="xs:string">
+      <xs:maxLength value="250"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Phone">
+    <xs:restriction base="xs:string">
+      <xs:maxLength value="15"/>
+      <xs:pattern value="\+?[0-9 ]{8,15}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Money">
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="0"/>
+      <xs:totalDigits value="18"/>
+      <xs:fractionDigits value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Quantity">
+    <xs:restriction base="xs:int">
+      <xs:minInclusive value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Gender">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Nam"/>
+      <xs:enumeration value="Nữ"/>
+      <xs:enumeration value="Khác"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="TableStatus">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Trống"/>
+      <xs:enumeration value="Có khách"/>
+      <xs:enumeration value="Đặt trước"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="MenuStatus">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Đang bán"/>
+      <xs:enumeration value="Ngừng bán"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="InvoiceStatus">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Chưa thanh toán"/>
+      <xs:enumeration value="Đã thanh toán"/>
+      <xs:enumeration value="Đã hủy"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="PaymentMethod">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Tiền mặt"/>
+      <xs:enumeration value="Chuyển khoản"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="BirthDate">
+    <xs:union memberTypes="xs:date xs:dateTime"/>
+  </xs:simpleType>
+
+  <xs:element name="NewDataSet">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="LoaiMon">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaLoai" type="Code"/>
+              <xs:element name="TenLoai" type="Name100"/>
+              <xs:element name="MoTa" type="Text250" minOccurs="0"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="NhanVien">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaNV" type="Code"/>
+              <xs:element name="HoTen" type="Name100"/>
+              <xs:element name="GioiTinh" type="Gender" minOccurs="0"/>
+              <xs:element name="NgaySinh" type="BirthDate" minOccurs="0"/>
+              <xs:element name="DiaChi" type="Text200" minOccurs="0"/>
+              <xs:element name="SDT" type="Phone" minOccurs="0"/>
+              <xs:element name="ChucVu" type="Text50" minOccurs="0"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Ban">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaBan" type="Code"/>
+              <xs:element name="TenBan" type="Name50"/>
+              <xs:element name="TrangThai" type="TableStatus"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Mon">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaMon" type="Code"/>
+              <xs:element name="TenMon" type="Name100"/>
+              <xs:element name="MaLoai" type="Code"/>
+              <xs:element name="DonGia" type="Money"/>
+              <xs:element name="MoTa" type="Text250" minOccurs="0"/>
+              <xs:element name="HinhAnh" type="Text250" minOccurs="0"/>
+              <xs:element name="TrangThai" type="MenuStatus" minOccurs="0"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="HoaDon">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaHD" type="Code"/>
+              <xs:element name="MaBan" type="Code"/>
+              <xs:element name="MaNV" type="Code"/>
+              <xs:element name="NgayLap" type="xs:dateTime"/>
+              <xs:element name="TongTien" type="Money"/>
+              <xs:element name="TrangThai" type="InvoiceStatus"/>
+              <xs:element name="NgayThanhToan" type="xs:dateTime" minOccurs="0"/>
+              <xs:element name="NgayThanhToanUocTinh" type="xs:boolean" minOccurs="0"/>
+              <xs:element name="PhuongThucThanhToan" type="PaymentMethod" minOccurs="0"/>
+              <xs:element name="TienKhachDua" type="Money" minOccurs="0"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="ChiTietHoaDon">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaHD" type="Code"/>
+              <xs:element name="MaMon" type="Code"/>
+              <xs:element name="SoLuong" type="Quantity"/>
+              <xs:element name="DonGia" type="Money"/>
+              <xs:element name="ThanhTien" type="Money"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+    <xs:key name="LoaiMonKey">
+      <xs:selector xpath="LoaiMon"/>
+      <xs:field xpath="MaLoai"/>
+    </xs:key>
+    <xs:key name="NhanVienKey">
+      <xs:selector xpath="NhanVien"/>
+      <xs:field xpath="MaNV"/>
+    </xs:key>
+    <xs:key name="BanKey">
+      <xs:selector xpath="Ban"/>
+      <xs:field xpath="MaBan"/>
+    </xs:key>
+    <xs:key name="MonKey">
+      <xs:selector xpath="Mon"/>
+      <xs:field xpath="MaMon"/>
+    </xs:key>
+    <xs:key name="HoaDonKey">
+      <xs:selector xpath="HoaDon"/>
+      <xs:field xpath="MaHD"/>
+    </xs:key>
+    <xs:key name="ChiTietHoaDonKey">
+      <xs:selector xpath="ChiTietHoaDon"/>
+      <xs:field xpath="MaHD"/>
+      <xs:field xpath="MaMon"/>
+    </xs:key>
+    <xs:keyref name="Mon_MaLoai" refer="LoaiMonKey">
+      <xs:selector xpath="Mon"/>
+      <xs:field xpath="MaLoai"/>
+    </xs:keyref>
+    <xs:keyref name="HoaDon_MaBan" refer="BanKey">
+      <xs:selector xpath="HoaDon"/>
+      <xs:field xpath="MaBan"/>
+    </xs:keyref>
+    <xs:keyref name="HoaDon_MaNV" refer="NhanVienKey">
+      <xs:selector xpath="HoaDon"/>
+      <xs:field xpath="MaNV"/>
+    </xs:keyref>
+    <xs:keyref name="ChiTietHoaDon_MaHD" refer="HoaDonKey">
+      <xs:selector xpath="ChiTietHoaDon"/>
+      <xs:field xpath="MaHD"/>
+    </xs:keyref>
+    <xs:keyref name="ChiTietHoaDon_MaMon" refer="MonKey">
+      <xs:selector xpath="ChiTietHoaDon"/>
+      <xs:field xpath="MaMon"/>
+    </xs:keyref>
+  </xs:element>
+</xs:schema>
